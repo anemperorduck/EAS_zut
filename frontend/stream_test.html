@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<body>
+<button onclick="testStream()">测试流式(fetch)</button>
+<button onclick="testSSE()">测试SSE</button>
+<pre id="output"></pre>
+<script>
+async function testStream() {
+  const resp = await fetch('http://127.0.0.1:5000/api/chat', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc1MTAwNDMwMiwianRpIjoiOTlkYTRkOTctYjY4YS00NDVhLTg4ZjEtODUyM2RiYTg3OWNhIiwidHlwZSI6ImFjY2VzcyIsInN1YiI6IjEiLCJuYmYiOjE3NTEwMDQzMDIsImV4cCI6MTc1MTA5MDcwMn0.MsvTa0eSvHjWNDRuPifXFe6CoouoSpVERTUAGV_teso" // 替换为你的实际token
+    },
+    body: JSON.stringify({question: '你好，测试流式', category: 'general'})
+  });
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let output = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    output += decoder.decode(value);
+    document.getElementById('output').textContent = output;
+  }
+}
+
+async function testSSE() {
+  const question = encodeURIComponent('你好，测试SSE');
+  const category = 'general';
+  const token = '<你的token>';
+  const url = `http://127.0.0.1:5000/api/chat_sse?question=${question}&category=${category}&token=${token}`;
+  const eventSource = new EventSource(url);
+  let aiContent = '';
+  eventSource.onmessage = function(event) {
+    aiContent += event.data;
+    document.getElementById('output').textContent = aiContent;
+  };
+  eventSource.onerror = function(err) {
+    eventSource.close();
+    document.getElementById('output').textContent += '\n[SSE连接关闭或出错]';
+  };
+}
+</script>
+</body>
+</html> 

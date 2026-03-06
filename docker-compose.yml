@@ -1,0 +1,41 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - baishitong-net
+
+  backend:
+    build: ./backend
+    environment:
+      - MYSQL_HOST=db
+      - MYSQL_USER=acng
+      - MYSQL_PASSWORD=729467
+      - MYSQL_DATABASE=campus_system
+    depends_on:
+      - db
+    networks:
+      - baishitong-net
+
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: your_strong_root_password
+      MYSQL_DATABASE: campus_system
+      MYSQL_USER: acng
+      MYSQL_PASSWORD: 729467
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - baishitong-net
+
+volumes:
+  mysql_data:
+
+networks:
+  baishitong-net: 
